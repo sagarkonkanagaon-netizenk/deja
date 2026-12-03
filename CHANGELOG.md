@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.5.1
+
+**Distribution**
+- Published to npm as `deja-memory` by a manual GitHub Actions workflow, with provenance.
 
 **Proof**
 - `npm run proof` replays 30 real-world failures from 26 stacks and reports how often deja hands back the right fix and how often it wrongly injects one. Results are in the README, holdout set included.
