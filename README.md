@@ -27,6 +27,7 @@
   <a href="#deja-the-command-center"><b>/deja</b></a> ·
   <a href="#works-with-every-stack"><b>Stacks</b></a> ·
   <a href="#how-it-works"><b>How it works</b></a> ·
+  <a href="#proof"><b>Proof</b></a> ·
   <a href="#efficiency"><b>Efficiency</b></a> ·
   <a href="docs/ARCHITECTURE.md"><b>Architecture</b></a> ·
   <a href="docs/STANDARDS.md"><b>Standards</b></a> ·
@@ -85,7 +86,8 @@ SQL, dbt, Spark, Delta Live Tables, notebooks and Airflow are turned into a line
 </table>
 
 <p align="center">
-  <img src="docs/assets/hero.png" width="820" alt="Claude Code hits an error it saw three weeks ago, and deja hands back the fix">
+  <img src="docs/assets/demo.gif" width="820" alt="An integration test fails, deja hands back the fix it learned 22 days ago, the tests pass, then /deja shows the repo's memory dashboard">
+  <br><sub>A reenacted session. Every line deja prints is its real output (<code>npm run proof</code> replays it).</sub>
 </p>
 
 ## Install
@@ -292,6 +294,19 @@ claude-mem is the most popular memory plugin and a great project that pioneered 
 | Works with Gemini CLI, OpenCode | Not yet | Yes |
 
 If you want semantic search today, use claude-mem. If you want something that cannot break your session, costs no extra model calls and learns from your failures, use deja.
+
+## Proof
+
+`npm run proof` replays 30 real-world failures from 26 stacks (Node, TypeScript, Jest, Prisma, Python, mypy, Go, Rust, Gradle, Maven, .NET, Ruby, Elixir, PHP, Docker, Terraform, kubectl, Helm, PySpark, dbt, Airflow, Snowflake, ESLint, Vite, pnpm and more) through the same hooks your agent calls. For each one, a first session fails, fixes it and passes. Then, in a different checkout, the same error comes back with different paths, line numbers, ports and ids, and deja should hand back the fix. Finally a *different* error from the same tool appears, and deja must stay quiet.
+
+```text
+Main set     fix handed back 20/20 (100%), wrong fix injected 0/20
+Holdout set  fix handed back 9/10 (90%), wrong fix injected 1/10
+All          fix handed back 29/30 (97%), wrong fix injected 1/30
+Cost of a recall: ~36 tokens of context, 0.3 ms in-process (p50)
+```
+
+The main set was used while tuning the matcher. The holdout set was written afterwards and never tuned against, so its score is the honest one. Its two misses are listed in `bench/cases.mjs`: a Maven error that names a different project, and a Snowflake error that shares only its generic `SQL compilation error:` line. Add your own failures to `bench/cases.mjs` and run it.
 
 ## Efficiency
 
