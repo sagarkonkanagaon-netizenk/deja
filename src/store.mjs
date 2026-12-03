@@ -170,3 +170,9 @@ export function stats(project) {
     projects: project ? undefined : db.prepare('SELECT project, COUNT(*) n FROM memories GROUP BY project ORDER BY n DESC').all(),
   };
 }
+
+/** The newest handoff note from the last two weeks, if any. */
+export function latestHandoff(project) {
+  return openDb().prepare("SELECT * FROM memories WHERE project = ? AND kind = 'note' AND (' ' || tags || ' ') LIKE '% handoff %' AND updated_at > ? ORDER BY updated_at DESC LIMIT 1")
+    .get(project, Date.now() - 14 * 86_400_000);
+}

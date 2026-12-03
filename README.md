@@ -24,6 +24,7 @@
 <p align="center">
   <a href="#install"><b>Install</b></a> ·
   <a href="#what-a-session-looks-like"><b>Tour</b></a> ·
+  <a href="#deja-the-command-center"><b>/deja</b></a> ·
   <a href="#works-with-every-stack"><b>Stacks</b></a> ·
   <a href="#how-it-works"><b>How it works</b></a> ·
   <a href="#efficiency"><b>Efficiency</b></a> ·
@@ -71,7 +72,7 @@ A compact briefing at session start, matching decisions when you ask for somethi
 <td width="50%" valign="top">
 
 ### ⚡ Light to run
-No background worker, no port, no vector database, no Python, no LLM calls of its own. It adds about 1,100 tokens to a typical session ([measured](#efficiency)). Short-lived Node processes and one SQLite file with full-text search built in.
+No background worker, no port, no vector database, no Python, no LLM calls of its own. It adds about 1,350 tokens to a typical session ([measured](#efficiency)). Short-lived Node processes and one SQLite file with full-text search built in.
 
 </td>
 <td width="50%" valign="top">
@@ -177,7 +178,29 @@ Command families decide what "the same command passing" means: `npm test -- --ci
 | `lineage` | Upstream and downstream for a table, path or Airflow DAG (see below) |
 | `scan_lineage` | Index every SQL, dbt, PySpark, notebook and Airflow file in the repo once |
 
-Slash commands: `/deja:recall`, `/deja:remember`, `/deja:lineage`, `/deja:stats`, `/deja:ui`. A bundled skill tells Claude when a memory is worth saving and when it is not.
+## `/deja`: the command center
+
+Type `/deja` on its own for a live dashboard of the repo: memory counts, a waiting handoff, open todos, the latest fixes learned and anything gone stale. Add a word to act:
+
+| Command | What happens |
+| --- | --- |
+| `/deja fix <paste an error>` | Looks the error up by signature across every repo on the machine, then by wording, and applies the fix that worked before |
+| `/deja handoff [note]` | Writes a handoff the next session opens with: done, in progress, next, watch out, anchored to the files |
+| `/deja onboard` | Seeds memory for a repo deja has never seen, from its README, build files, CI and recent history, so session one is already briefed |
+| `/deja debug <problem>` | Memory-first debugging: checks past fixes, reproduces, tests one hypothesis at a time, records the root cause |
+| `/deja retro` | Saves this session's decisions, gotchas and root causes before they are lost |
+| `/deja tidy` | Memory health score; verifies stale memories against the code, merges duplicates, closes finished todos |
+| `/deja recall <q>` · `remember <x>` · `forget <ids>` | Search, save and delete by hand |
+| `/deja todo [x]` · `done <id>` | List or add todos; close one after checking the code |
+| `/deja file <path>` | Everything known about a file before you edit it |
+| `/deja playbook` · `brief` | The commands that work here; the exact briefing the next session will get |
+| `/deja lineage <table>` · `scan` | Upstream and downstream for a dataset; index a data repo |
+| `/deja share` · `import` | Write the repo's memory to `.deja/` for teammates; load theirs |
+| `/deja ui` · `stats` · `doctor` · `off` · `on` | Visual browser, counts, install check, and a per-repo off switch |
+
+The same views work in a terminal: `deja status`, `deja why "<error>"`, `deja playbook`, `deja file <path>`, `deja todos`, `deja stale`, `deja health`, `deja brief`, `deja handoff <title>`.
+
+The workflows are also skills Claude reaches for on its own: `debug` when something fails, `handoff` when you wrap up, `retro` when work is done, `onboard` on a new repo, `tidy` when memory goes stale. The older `/deja:recall`, `/deja:remember`, `/deja:lineage`, `/deja:stats` and `/deja:ui` commands still work.
 
 ## How it works
 
@@ -292,6 +315,7 @@ Every piece is measured by `npm run tokens` (counts below use `@anthropic-ai/tok
 | What deja adds | Tokens | When |
 | --- | ---: | --- |
 | MCP tool list and server instructions | 700 | once per session |
+| Skill names and descriptions (6 skills) | ~240 | once per session |
 | Session briefing, new project | 40 | session start |
 | Session briefing, typical project | 414 | session start, and after `/compact` or `/clear` |
 | Session briefing, 300 memories | 1,214 | capped by `DEJA_CONTEXT_TOKENS` (default 1,500) |
@@ -300,7 +324,7 @@ Every piece is measured by `npm run tokens` (counts below use `@anthropic-ai/tok
 | Memories about a file being opened | ~40 | only when relevant, each memory once per session |
 | A known fix when an error repeats | ~40 | only when the error has been seen before |
 
-A typical session costs about 1,100 tokens up front and around 40 per useful note after that. One avoided round of re-debugging (reading the error, the files and the logs again, then re-running) usually costs more than that. To spend less, lower `DEJA_CONTEXT_TOKENS`; to spend nothing in a repo, add a `.deja-off` file.
+A typical session costs about 1,350 tokens up front and around 40 per useful note after that. One avoided round of re-debugging (reading the error, the files and the logs again, then re-running) usually costs more than that. To spend less, lower `DEJA_CONTEXT_TOKENS`; to spend nothing in a repo, add a `.deja-off` file.
 
 ### Speed
 

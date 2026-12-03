@@ -1,6 +1,6 @@
 {
   "name": "deja-memory",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Memory for Claude Code and Codex that never debugs the same bug twice. Zero dependencies, no daemon, no extra model calls.",
   "type": "module",
   "bin": {

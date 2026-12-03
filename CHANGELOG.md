@@ -1,7 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
+**New: `/deja`, one command for everything**
+- `/deja` shows a live dashboard of the repo (memory counts, a waiting handoff, open todos, latest fixes, stale memories) and takes a subcommand for every action: `fix`, `handoff`, `onboard`, `debug`, `retro`, `tidy`, `recall`, `remember`, `forget`, `todo`, `done`, `file`, `playbook`, `brief`, `lineage`, `scan`, `share`, `import`, `ui`, `stats`, `doctor`, `off`, `on`.
+- `/deja fix <error>` finds the fix for a pasted error by signature across every repo, then by wording.
+
+**New: workflow skills**
+- `handoff`: a note the next session opens with. Handoffs lead the session briefing for two weeks.
+- `onboard`: seeds memory for a repo deja has never seen, so the first session is already briefed.
+- `debug`: memory-first debugging that records the root cause.
+- `retro`: saves a session's decisions, gotchas and root causes.
+- `tidy`: a memory health score, plus verifying stale memories, merging duplicates and closing finished todos.
+- The existing guidance skill is now `memory-habits` and is no longer listed as a slash command.
+
+**New CLI views**
+- `deja status`, `deja why <error>` (alias `fixes`), `deja playbook`, `deja file <path>`, `deja todos`, `deja stale`, `deja health`, `deja brief`, `deja handoff <title>`.
+
+**Other**
 - Every MCP tool now declares all four annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`), so hosts can tell which tools only read, which delete, and that none reach the network.
 
 ## 0.4.0
