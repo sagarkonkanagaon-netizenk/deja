@@ -7,7 +7,7 @@ import { openDb, tx } from './db.mjs';
 import { commandFamily, errorSignature, keyLines } from './errors.mjs';
 import { recordFile } from './graph.mjs';
 import { redact } from './redact.mjs';
-import { addMemory, fixesFor, rank, refreshStaleness, search } from './store.mjs';
+import { addMemory, fixesFor, latestHandoff, rank, refreshStaleness, search } from './store.mjs';
 import { ago, clip, intEnv, now, oneLine, projectName, projectRoot, relPath, tokens } from './util.mjs';
 
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
@@ -84,6 +84,10 @@ export function sessionStart(input) {
     }
     if (lines.length) parts.push(`\n${title}\n${lines.join('\n')}`);
   };
+
+  // A handoff is written on purpose for the next session, so it leads.
+  const handoff = latestHandoff(project);
+  if (handoff) section('Handoff from a previous session:', [handoff], (m) => `- #${m.id} ${oneLine(m.title, 120)} (${ago(m.updated_at)})\n  ${oneLine(m.body, 600)}`);
 
   const last = db.prepare("SELECT * FROM memories WHERE project = ? AND kind = 'summary' ORDER BY created_at DESC LIMIT 1").get(project);
   if (last) section('Last session:', [last], (m) => `- ${oneLine(m.title, 120)} (${ago(m.created_at)})\n  ${oneLine(m.body, 400)}`);

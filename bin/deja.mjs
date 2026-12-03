@@ -55,6 +55,14 @@ const HELP = `deja — memory for Claude Code. Zero dependencies, no daemon, no 
 
 Usage: deja <command> [options]
 
+  status                What deja knows here and what needs attention (the /deja dashboard)
+  brief                 Print the briefing the next session will start with
+  fixes [error text]    Learned fixes; paste an error to find the fix seen before (alias: why)
+  playbook              Commands that work in this repo, with pass and fail counts
+  file <path>           Everything remembered about a file
+  todos | stale         Open todos | memories whose files changed since
+  health                Memory health score: duplicates, stale, old todos, unanchored notes
+  handoff <title>       Leave a note the next session opens with   --body "..."  --files a,b
   recall [query]        Search memories   --kind fix|decision|gotcha|note|todo|summary  --all  --limit N
   get <id...>           Show memories in full
   remember <title>      Save a memory     --body "..."  --kind decision  --files a.py,b.sql  --tags x,y
@@ -113,6 +121,42 @@ async function main() {
       const t = performance.now();
       const r = scan(project, resolve(f._[0] || project));
       return console.log(`Scanned ${r.files} files in ${((performance.now() - t) / 1000).toFixed(1)}s; ${r.withLineage} had lineage.`);
+    }
+    case 'status':
+    case 'fixes':
+    case 'why':
+    case 'playbook':
+    case 'stale':
+    case 'todos':
+    case 'file':
+    case 'health': {
+      const r = await import('../src/report.mjs');
+      const arg = f._.join(' ');
+      const views = {
+        status: () => r.status(project),
+        fixes: () => r.fixes(project, arg),
+        why: () => r.fixes(project, arg),
+        playbook: () => r.playbook(project),
+        stale: () => r.staleList(project),
+        todos: () => r.todos(project),
+        file: () => (arg ? r.aboutFile(project, arg) : 'Usage: deja file <path>'),
+        health: () => r.health(project),
+      };
+      return console.log(views[cmd]());
+    }
+    case 'handoff': {
+      const { addMemory } = await import('../src/store.mjs');
+      const title = f._.join(' ') || `Handoff ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`;
+      const id = addMemory({ project, kind: 'note', title, body: f.body || '', tags: ['handoff'], files: f.files ? String(f.files).split(',') : [] });
+      return console.log(`Saved handoff #${id}. The next session in ${projectName(project)} opens with it.`);
+    }
+    case 'brief': {
+      // Shows what the next session will be told, without recording a real session.
+      const { sessionStart } = await import('../src/hooks.mjs');
+      const id = `deja-brief-${process.pid}-${Date.now()}`;
+      const r = sessionStart({ cwd: project, session_id: id, source: 'startup' });
+      openDb().prepare('DELETE FROM sessions WHERE id = ?').run(id);
+      return console.log(r?.hookSpecificOutput?.additionalContext || 'deja is off for this repo.');
     }
     case 'stats': {
       const { stats } = await import('../src/store.mjs');
