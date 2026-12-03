@@ -26,7 +26,7 @@ export function status(project) {
     out.push('Nothing recorded yet. Work normally and deja learns as you go, or run `/deja onboard` to seed memory from this repo now.');
     return out.join('\n');
   }
-  out.push(`${total} memories (${kinds.map((k) => `${k.n} ${k.kind}`).join(', ') || 'none'}) · ${sessions} sessions · ${recalled} recalls${datasets ? ` · ${datasets} datasets mapped` : ''}`);
+  out.push(`${total} memories (${kinds.map((k) => `${k.n} ${k.kind}`).join(', ') || 'none'}) · ${sessions} session${sessions === 1 ? '' : 's'} · ${recalled} recall${recalled === 1 ? '' : 's'}${datasets ? ` · ${datasets} datasets mapped` : ''}`);
   const handoff = latestHandoff(project);
   if (handoff) out.push('', `Handoff waiting: ${row(handoff)}`);
   const todos = db.prepare("SELECT * FROM memories WHERE project = ? AND kind = 'todo' ORDER BY updated_at DESC LIMIT 5").all(project);

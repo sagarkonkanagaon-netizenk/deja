@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+**Proof**
+- `npm run proof` replays 30 real-world failures from 26 stacks and reports how often deja hands back the right fix and how often it wrongly injects one. Results are in the README, holdout set included.
+
+**More accurate fix recall** (found by the proof)
+- A fix for one module, table or rule no longer comes back for a different one: `Cannot find module 'zod'` used to get the fix for `'dotenv'`.
+- The same error wrapped in extra lines (a log prefix, a klog line, an import banner) now matches when one error line is identical.
+- IP addresses and `localhost` normalize to one placeholder, so `localhost:5432` and `127.0.0.1:55432` count as the same outage.
+- Fix titles show `host:port` and `…/file.py` instead of internal placeholders.
+- `deja status` says "1 session" and "1 recall".
+
 ## 0.5.0
 
 **New: `/deja`, one command for everything**

@@ -25,7 +25,8 @@
     "bench": "node --no-warnings bench/bench.mjs",
     "tokens": "node --no-warnings bench/tokens.mjs",
     "check": "node --no-warnings scripts/check-standards.mjs",
-    "typecheck": "tsc -p jsconfig.json"
+    "typecheck": "tsc -p jsconfig.json",
+    "proof": "node --no-warnings bench/proof.mjs"
   },
   "keywords": [
     "claude-code",
