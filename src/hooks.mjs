@@ -268,6 +268,9 @@ function playbook(db, project, command, ok) {
   }
 }
 
+// Signatures use placeholders so errors match; titles are for people.
+const readable = (line) => line.replace(/<host>:N\b/g, 'host:port').replace(/<host>/g, 'host').replace(/<path>\//g, '…/').replace(/<(id|hex)>/g, '…');
+
 function resolveFailures(db, s, project, command) {
   const family = commandFamily(command);
   if (!family) return null;
@@ -294,7 +297,7 @@ function resolveFailures(db, s, project, command) {
       project,
       sessionId: s.id,
       kind: 'fix',
-      title: oneLine(f.error.split('\n').pop().replace(/^(error|exception):\s*/i, ''), 160),
+      title: oneLine(readable(f.error.split('\n').pop()).replace(/^(error|exception):\s*/i, ''), 160),
       body: `Error: ${f.error}\nFix: ${how}.`,
       tags: [f.family],
       files,
@@ -323,7 +326,7 @@ export function failure(input) {
     .run(project, s.id, sig.signature, family, clip(command, 500), sig.text, mark, now());
 
   let fixes = fixesFor(sig.signature, project);
-  if (!fixes.length) fixes = similarFixes(sig.text, project);
+  if (!fixes.length) fixes = similarFixes(redact(input.error || ''), project);
   if (!fixes.length) return null;
   db.prepare(`UPDATE memories SET hits = hits + 1 WHERE id IN (${fixes.map(() => '?').join(',')})`).run(...fixes.map((f) => f.id));
   const where = (f) => (f.project === project ? '' : ` in ${projectName(f.project)}`);
@@ -332,13 +335,28 @@ export function failure(input) {
 
 const words = (s) => new Set(String(s).toLowerCase().match(/[a-z_][a-z0-9_.']{2,}/g) || []);
 
-// Fallback when the exact signature is new: the same error with different wording around it.
-function similarFixes(text, project) {
-  const mine = words(text);
+// Names in quotes or backticks: the module, table, rule or key an error is about.
+// Addresses and paths are left out: the same outage can name a different host.
+const quoted = (s) => new Set((String(s).match(/['"`]([^'"`\s]{1,80})['"`]/g) || [])
+  .map((q) => q.slice(1, -1).toLowerCase())
+  .filter((q) => !/:N\b|<host>|<path>/.test(q)));
+
+// Fallback when the exact signature is new: the same error with different lines around
+// it (a log prefix, an extra frame). A match needs a shared error line or most words in
+// common, and never fires when the errors name different things ('zod' vs 'dotenv').
+function similarFixes(raw, project) {
+  const lines = keyLines(raw, 4);
+  const mine = words(lines.join(' '));
   if (mine.size < 3) return [];
+  const myQuoted = quoted(lines.join(' '));
+  const myLines = new Set(lines.filter((l) => l.length >= 20));
   return search({ project, query: [...mine].join(' '), kind: 'fix', limit: 5, allProjects: true })
     .filter((m) => {
-      const theirs = words(keyLines(m.body.split('\nFix: ')[0].replace(/^Error: /, '')).join(' '));
+      const theirLines = keyLines(m.body.split('\nFix: ')[0].replace(/^Error: /, ''), 4);
+      const theirQuoted = quoted(theirLines.join(' '));
+      if (myQuoted.size && theirQuoted.size && ![...myQuoted].some((q) => theirQuoted.has(q))) return false;
+      if (theirLines.some((l) => myLines.has(l))) return true;
+      const theirs = words(theirLines.join(' '));
       const inter = [...mine].filter((w) => theirs.has(w)).length;
       return inter / Math.max(mine.size, theirs.size) >= 0.6;
     })

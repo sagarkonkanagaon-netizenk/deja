@@ -34,6 +34,7 @@ export function normalizeLine(line) {
     .replace(/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/gi, '<id>')
     .replace(/\b\d{4}-\d{2}-\d{2}[T ][\d:.]+Z?\b/g, '<time>')
     .replace(/\b\d+(?:\.\d+)?(?:ms|s|m)\b/g, '<dur>')
+    .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b|\blocalhost\b|\[?::1\]?(?=[:\s)]|$)/gi, '<host>')
     .replace(/\b0x[0-9a-f]+\b/gi, '<hex>')
     .replace(/\b[0-9a-f]{12,}\b/gi, '<hex>')
     .replace(/(?:[A-Za-z]:)?(?:[\\/][\w.@+-]+){2,}[\\/]?/g, (p) => '<path>/' + p.split(/[\\/]/).filter(Boolean).pop())

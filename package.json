@@ -1,6 +1,6 @@
 {
   "name": "deja-memory",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Memory for Claude Code and Codex that never debugs the same bug twice. Zero dependencies, no daemon, no extra model calls.",
   "type": "module",
   "bin": {
@@ -25,7 +25,8 @@
     "bench": "node --no-warnings bench/bench.mjs",
     "tokens": "node --no-warnings bench/tokens.mjs",
     "check": "node --no-warnings scripts/check-standards.mjs",
-    "typecheck": "tsc -p jsconfig.json"
+    "typecheck": "tsc -p jsconfig.json",
+    "proof": "node --no-warnings bench/proof.mjs"
   },
   "keywords": [
     "claude-code",
@@ -42,10 +43,17 @@
     "ai-agents",
     "data-lineage"
   ],
-  "repository": "github:sagarkonkanagaon-netizenk/deja",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sagarkonkanagaon-netizenk/deja.git"
+  },
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^26.6.11",
     "typescript": "~7.0.2"
+  },
+  "homepage": "https://github.com/sagarkonkanagaon-netizenk/deja#readme",
+  "bugs": {
+    "url": "https://github.com/sagarkonkanagaon-netizenk/deja/issues"
   }
 }
